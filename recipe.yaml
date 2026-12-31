@@ -1,0 +1,120 @@
+$engine: 3
+$onesync: on
+name: ED Custom Core
+description: Plantilla base limpia desde cero (sin ESX/QBCore) con suite Overextended (oxmysql, ox_lib, ox_target, ox_inventory), illenium-appearance, pma-voice, cd_easytime y esqueleto inicial ed_core. Compatible con Windows y Linux.
+author: Eric Development
+version: 1.0.0
+
+tasks:
+  # ---------------------------------------------------------------------------
+  # 1. Base de datos (primero, por ser el paso más propenso a fallar)
+  # ---------------------------------------------------------------------------
+  - action: connect_database
+
+  # ---------------------------------------------------------------------------
+  # 2. Recursos base de FiveM (cfx-server-data)
+  # ---------------------------------------------------------------------------
+  - action: download_github
+    src: https://github.com/citizenfx/cfx-server-data
+    ref: master
+    subpath: resources
+    dest: ./resources
+
+  # Eliminar el chat antiguo (se usa resources_useSystemChat true)
+  - action: remove_path
+    path: ./resources/[gameplay]/chat
+
+  # ---------------------------------------------------------------------------
+  # 3. Suite Overextended (releases compilados listos para Windows y Linux)
+  # ---------------------------------------------------------------------------
+  - action: download_file
+    url: https://github.com/overextended/oxmysql/releases/latest/download/oxmysql.zip
+    path: ./tmp/oxmysql.zip
+  - action: unzip
+    src: ./tmp/oxmysql.zip
+    dest: ./resources/[ox]
+
+  - action: download_file
+    url: https://github.com/overextended/ox_lib/releases/latest/download/ox_lib.zip
+    path: ./tmp/ox_lib.zip
+  - action: unzip
+    src: ./tmp/ox_lib.zip
+    dest: ./resources/[ox]
+
+  - action: download_file
+    url: https://github.com/overextended/ox_target/releases/latest/download/ox_target.zip
+    path: ./tmp/ox_target.zip
+  - action: unzip
+    src: ./tmp/ox_target.zip
+    dest: ./resources/[ox]
+
+  - action: download_file
+    url: https://github.com/overextended/ox_inventory/releases/latest/download/ox_inventory.zip
+    path: ./tmp/ox_inventory.zip
+  - action: unzip
+    src: ./tmp/ox_inventory.zip
+    dest: ./resources/[ox]
+
+  # ---------------------------------------------------------------------------
+  # 4. Apariencia, voz y clima
+  # ---------------------------------------------------------------------------
+  - action: download_file
+    url: https://github.com/iLLeniumStudios/illenium-appearance/releases/latest/download/illenium-appearance.zip
+    path: ./tmp/illenium-appearance.zip
+  - action: unzip
+    src: ./tmp/illenium-appearance.zip
+    dest: ./resources/[standalone]
+
+  - action: download_github
+    src: https://github.com/AvarianKnight/pma-voice
+    ref: main
+    dest: ./resources/[standalone]/pma-voice
+
+  - action: download_github
+    src: https://github.com/dsheedes/cd_easytime
+    ref: main
+    dest: ./resources/[standalone]/cd_easytime
+
+  # ---------------------------------------------------------------------------
+  # 5. Esqueleto inicial de tu core propio (ed_core)
+  #    IMPORTANTE: reemplaza Vicomoe por tu usuario real de GitHub
+  # ---------------------------------------------------------------------------
+  - action: download_github
+    src: https://github.com/Vicomoe/ed-custom-core
+    ref: main
+    subpath: resources/[custom]/ed_core
+    dest: ./resources/[custom]/ed_core
+
+  # ---------------------------------------------------------------------------
+  # 6. Importar SQL (illenium-appearance + base de ed_core)
+  # ---------------------------------------------------------------------------
+  - action: query_database
+    file: ./resources/[standalone]/illenium-appearance/sql/playerskins.sql
+
+  - action: query_database
+    file: ./resources/[standalone]/illenium-appearance/sql/player_outfits.sql
+
+  - action: query_database
+    file: ./resources/[standalone]/illenium-appearance/sql/player_outfit_codes.sql
+
+  - action: query_database
+    file: ./resources/[standalone]/illenium-appearance/sql/management_outfits.sql
+
+  - action: download_file
+    url: https://raw.githubusercontent.com/Vicomoe/ed-custom-core/main/sql/ed_core.sql
+    path: ./tmp/ed_core.sql
+
+  - action: query_database
+    file: ./tmp/ed_core.sql
+
+  # ---------------------------------------------------------------------------
+  # 7. Descargar server.cfg desde tu repositorio público en GitHub
+  #    IMPORTANTE: reemplaza Vicomoe por tu usuario real de GitHub
+  # ---------------------------------------------------------------------------
+  - action: download_file
+    url: https://raw.githubusercontent.com/Vicomoe/ed-custom-core/main/server.cfg
+    path: ./server.cfg
+
+  # Limpiar temporales
+  - action: remove_path
+    path: ./tmp
